@@ -1,0 +1,889 @@
+<!-- providers.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Providers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <script>
+        let myModule = angular.module("moduleKuch", []);
+        let myController = myModule.controller("controllerKuch", function ($scope, $http) {
+            $scope.doShowTreatments = function () {
+                let url = "/fetch-treatments";
+                $http.get(url).then(function (resp) {
+                    // alert(JSON.stringify(resp.data))
+                    $scope.jsonArrayTreatments = resp.data;
+                }, function (err) {
+                    alert(err);
+                })
+            }
+            $scope.searchTreatment = function () {
+                let url = "/show-HospitalByTreatment?treatment=" + $scope.selTreatment;
+                $http.get(url).then(function (resp) {
+                    $scope.jsonArrayHospitals = resp.data;
+                }, function (err) {
+                    alert(err);
+                })
+            }
+            $scope.doShowCities = function () {
+                let url = "/fetch-Cities";
+                $http.get(url).then(function (resp) {
+                    // alert(JSON.stringify(resp.data))
+                    $scope.jsonArrayCitiesFilter = resp.data;
+                }, function (err) {
+                    alert(err);
+                })
+            }
+            //================ FETCH TREATMENTS BY CITY =================
+
+            $scope.doShowTreatmentsByCity = function () {
+
+                let city = $scope.selCity;
+
+                let url = "/fetch-Treatmentsbycity?cityKuch=" + city;
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.jsonArrayTreatmentsFilter = resp.data;
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+
+            };
+            $scope.doShowCosts = function () {
+
+                let city = $scope.selCity;
+                let treatment = $scope.selTreat;
+
+                let url = "/fetch-Costs?cityKuch=" + city +
+                    "&treatmentKuch=" + treatment;
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.jsonArrayCosts = resp.data;
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+
+            };
+
+            //Filter
+            $scope.applyFilter = function () {
+
+                let city = $scope.selCity;
+                let treatment = $scope.selTreat;
+                let cost = $scope.selCost;
+
+
+                if (city == "" || treatment == "" || cost == "") {
+
+                    alert("Please select City, Treatment and Cost");
+
+                    return;
+
+                }
+
+
+                let url = "/fetch-hospitals2?cityKuch=" + city +
+                    "&treatmentKuch=" + treatment +
+                    "&costKuch=" + cost;
+
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.jsonArrayHospitals = resp.data;
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+
+            };
+            $scope.showHospitalDetails = function (obj) {
+
+                let hosname = obj.hosname;
+
+                let url = "/fetch-hospital-details?hosname=" + hosname;
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.obj = resp.data[0];
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+
+            };
+            //show dr info 
+            $scope.showDoctorInfo = function (doctorName) {
+
+                let url = "/fetch-doctor-info?drname=" + doctorName;
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.selectedDoctor = resp.data[0];
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+
+            };
+            $scope.showDoctorInfo2 = function (drname2) {
+
+                let url = "/fetch-doctor2?drname=" + drname2;
+
+                $http.get(url).then(function (resp) {
+
+                    $scope.selectedDoctor = resp.data[0];
+
+                }, function (err) {
+
+                    alert(err);
+
+                });
+            };
+            //getting data to sent it to aptmnt page
+            $scope.sendHospital = function (obj) {
+
+                let url = "/fetch-hospital-details?hosname=" + obj.hosname;
+
+                $http.get(url).then(function (resp) {
+                    console.log(resp.data);
+                });
+
+            };
+        })
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: #222;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #0b6e69;
+            color: white;
+            padding: 18px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        /* Main */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+        }
+
+        /* Search */
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-row input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .search-btn {
+            background: #0b6e69;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Filter */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            padding: 11px;
+            min-width: 180px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .filter-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Results */
+        .results-title {
+            margin-bottom: 15px;
+        }
+
+        .provider-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .provider-info h2 {
+            color: #0b6e69;
+            margin-bottom: 8px;
+        }
+
+        .provider-info p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .details-btn {
+            background: #0b6e69;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            .provider-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .book-btn {
+                display: inline-block;
+                text-decoration: none;
+                background-color: #0b6e69;
+                color: white;
+                border: none;
+                padding: 12px 25px;
+                border-radius: 6px;
+                font-size: 16px;
+                margin-top: 15px;
+                cursor: pointer;
+            }
+        }
+
+        /* =========================================
+   HOSPITAL DETAILS MODAL DESIGN
+   ========================================= */
+
+        #detailModal .modal-dialog {
+            max-width: 850px;
+        }
+
+        #detailModal .modal-content {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+        }
+
+
+        /* ---------- Modal Header ---------- */
+
+        #detailModal .modal-header {
+            background: linear-gradient(135deg, #0b6e69, #149b93);
+            color: white;
+            padding: 22px 30px;
+            border: none;
+        }
+
+        #detailModal .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        #detailModal .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 1;
+        }
+
+
+        /* ---------- Modal Body ---------- */
+
+        #detailModal .modal-body {
+            padding: 35px;
+            background: #f8fbfc;
+        }
+
+
+        /* ---------- Hospital Name ---------- */
+
+        #detailModal .hospital-name {
+            text-align: center;
+            color: #0b6e69;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+
+        /* ---------- Horizontal Lines ---------- */
+
+        #detailModal hr {
+            border: 0;
+            border-top: 1px solid #dce7e7;
+            margin: 25px 0;
+        }
+
+
+        /* ---------- Section Titles ---------- */
+
+        #detailModal .section-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+
+        /* ---------- Normal Text ---------- */
+
+        #detailModal .details-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+
+
+        /* ---------- Doctor Box ---------- */
+
+        #detailModal .doctor-box {
+            background: white;
+            border: 1px solid #e1eeee;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        #detailModal .doctor-box:hover {
+            box-shadow: 0 5px 15px rgba(11, 110, 105, 0.12);
+            transform: translateY(-2px);
+        }
+
+
+        /* ---------- Doctor Name ---------- */
+
+        #detailModal .doctor-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+
+        /* ---------- Doctor Info Button ---------- */
+
+        #detailModal .info-btn {
+            border: none;
+            background: #0b6e69;
+            color: white;
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #detailModal .info-btn:hover {
+            background: #07514e;
+        }
+
+
+        /* ---------- Cost ---------- */
+
+        #detailModal .cost {
+            display: inline-block;
+            background: #e5f7f5;
+            color: #0b6e69;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+
+        /* ---------- Book Appointment Button ---------- */
+
+        #detailModal .btn-outline-primary {
+            border: none;
+            background: #0b6e69;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        #detailModal .btn-outline-primary:hover {
+            background: #07514e;
+            color: white;
+        }
+
+
+        /* ---------- Footer ---------- */
+
+        #detailModal .modal-footer {
+            background: white;
+            border-top: 1px solid #e5eeee;
+            padding: 18px 30px;
+        }
+
+        #detailModal .modal-footer .btn-secondary {
+            border: none;
+            background: #6c757d;
+            padding: 9px 22px;
+            border-radius: 7px;
+        }
+
+
+        /* ---------- Mobile ---------- */
+
+        @media (max-width: 600px) {
+
+            #detailModal .modal-body {
+                padding: 25px 20px;
+            }
+
+            #detailModal .hospital-name {
+                font-size: 25px;
+            }
+
+            #detailModal .doctor-box {
+                padding: 13px;
+            }
+
+        }
+
+        .provider-card {
+            background: white;
+        }
+    </style>
+</head>
+
+<body ng-app="moduleKuch" ng-controller="controllerKuch" ng-init="doShowTreatments();doShowCities();">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            MediCare India
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="providers.html">Hospitals</a>
+            <a href="myAppointment.html">My Appointments</a>
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <h1 class="page-title">
+            Search for treatment
+        </h1>
+
+        <!-- Search + Filter -->
+        <section class="search-box">
+            <div class="search-row">
+
+                <input list="treatment-list" ng-model="selTreatment" placeholder="Search treatment...">
+
+                <datalist id="treatment-list">
+
+                    <option ng-repeat="obj in jsonArrayTreatments" value="{{obj.treatment}}">
+                    </option>
+
+                </datalist>
+
+                <button class="search-btn" ng-click="searchTreatment()">
+                    Search
+                </button>
+
+            </div>
+
+
+            <div class="filters">
+
+                <select ng-model="selCity" ng-change="doShowTreatmentsByCity()">
+
+                    <option value="">Select City</option>
+
+                    <option ng-repeat="obj in jsonArrayCitiesFilter" value="{{obj.city}}">
+                        {{obj.city}}
+                    </option>
+
+                </select>
+
+
+                <select ng-model="selTreat" ng-change="doShowCosts();">
+
+                    <option value="">Select Treatment</option>
+
+                    <option ng-repeat="obj in jsonArrayTreatmentsFilter" value="{{obj.treatment}}">
+                        {{obj.treatment}}
+                    </option>
+
+                </select>
+
+
+                <select ng-model="selCost">
+
+                    <option value="">Select Cost</option>
+
+                    <option ng-repeat="obj in jsonArrayCosts" value="{{obj.cost}}">
+                        {{obj.cost}}
+                    </option>
+
+                </select>
+
+
+                <button class="filter-btn" ng-click="applyFilter();">
+                    Apply Filter
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Results -->
+        <h2 class="results-title">
+            Healthcare Providers
+        </h2>
+
+
+        <!-- Hospital card -->
+        <!--card medinfo-->
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-md-4" ng-repeat="obj in jsonArrayHospitals">
+                    <div class="card" style="width:16rem;">
+                        <center>
+                            <div class="card-body">
+                                <h5 class="card-title email">{{obj.hosname}}</h5>
+                                <p class="card-text">
+                                    {{obj.city}}
+                                </p>
+                                <p class="card-text">
+                                    {{obj.treatment}}
+                                </p>
+                                <p class="card-text">
+                                    ₹{{obj.cost}}
+                                </p>
+                                <p class="card-text">
+                                    {{obj.drname1}}
+                                </p>
+                                <p class="card-text">
+                                    {{obj.drname2}}
+                                </p>
+
+                                <button class="btn btn-outline-success" type="button" data-bs-toggle="modal"
+                                    data-bs-target="#detailModal" ng-click="showHospitalDetails(obj)">View
+                                    Details</button>
+                            </div>
+                        </center>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+
+        </div>
+
+    </main>
+    <!-- HOSPITAL DETAILS MODAL -->
+
+    <div class="modal fade" id="detailModal" tabindex="-1">
+
+        <div class="modal-dialog modal-xl">
+
+            <div class="modal-content">
+
+
+                <!-- HEADER -->
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Hospital Details
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <!-- BODY -->
+
+                <div class="modal-body">
+
+
+                    <div class="hospital-details">
+
+
+                        <!-- HOSPITAL NAME -->
+
+                        <h1 class="hospital-name">
+                            {{obj.hosname}}
+                        </h1>
+
+                        <hr>
+
+
+                        <!-- CITY -->
+
+                        <h3 class="section-title">
+                            Location
+                        </h3>
+
+                        <p class="details-text">
+                            {{obj.city}}
+                        </p>
+
+                        <hr>
+
+
+                        <!-- TREATMENT -->
+
+                        <h3 class="section-title">
+                            Available Treatment
+                        </h3>
+
+                        <p class="details-text">
+                            {{obj.treatment}}
+                        </p>
+
+                        <hr>
+
+
+                        <!-- DOCTORS -->
+
+                        <h3 class="section-title">
+                            Available Doctors
+                        </h3>
+
+
+                        <div class="doctor-box">
+
+                            <span class="doctor-name">
+                                {{obj.drname1}}
+                            </span>
+
+                            <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#doctorModal1"
+                                ng-click="showDoctorInfo(obj.drname1)">
+                                Info
+                            </button>
+
+                        </div>
+
+
+                        <div class="doctor-box">
+
+                            <span class="doctor-name">
+                                {{obj.drname2}}
+                            </span>
+
+                            <button type="button" class="info-btn" data-bs-toggle="modal" data-bs-target="#doctorModal1"
+                                ng-click="showDoctorInfo2(obj.drname2)">
+                                Info
+                            </button>
+
+                        </div>
+
+
+                        <hr>
+
+
+                        <!-- COST -->
+
+                        <h3 class="section-title">
+                            Estimated Cost
+                        </h3>
+
+                        <p class="cost">
+                            ₹{{obj.cost}}
+                        </p>
+
+
+                        <hr>
+
+
+                        <!-- BOOK -->
+
+                        <a href="appointment.html?hosname={{obj.hosname}}" class="btn btn-outline-primary">
+                            Book Appointment
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER -->
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Close
+
+                    </button>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- DOCTOR INFO MODAL -->
+
+    <div class="modal fade" id="doctorModal1" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Doctor Information
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <p>
+                        <b>Doctor Name:</b>
+                        {{selectedDoctor.drname}}
+                    </p>
+
+                    <p>
+                        <b>Specialization:</b>
+                        {{selectedDoctor.spl}}
+                    </p>
+
+                    <p>
+                        <b>Experience:</b>
+                        {{selectedDoctor.exp}} yrs
+                    </p>
+
+                    <p>
+                        <b>Hospital:</b>
+                        {{selectedDoctor.hosname}}
+                    </p>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Close
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

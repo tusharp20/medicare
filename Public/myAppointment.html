@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="moduleKuch">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Appointments</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .page-title {
+            text-align: center;
+            margin: 35px 0;
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .appointment-card {
+            width: 650px;
+            max-width: 90%;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .appointment-id {
+            color: #777;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .hospital {
+            font-size: 23px;
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .doctor {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .treatment {
+            color: #555;
+            margin-bottom: 18px;
+        }
+
+        .appointment-info {
+            margin: 8px 0;
+            color: #444;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            margin-top: 50px;
+            color: #777;
+            font-size: 18px;
+        }
+
+    </style>
+
+
+    <script>
+
+        let myModule = angular.module("moduleKuch", []);
+
+
+        myModule.controller("controllerKuch",
+            function ($scope, $http) {
+
+
+                // Empty array
+                $scope.jsonArrayAppointments = [];
+
+
+                // Fetch appointments
+                $scope.fetchAppointments = function () {
+
+
+                    $http.get("/fetch-my-appointments")
+                        .then(
+
+                            function (resp) {
+
+                                console.log("Appointments:");
+                                console.log(resp.data);
+
+                                $scope.jsonArrayAppointments = resp.data;
+
+                            },
+
+                            function (err) {
+
+                                console.log(err);
+
+                                alert("Error while fetching appointments");
+
+                            }
+
+                        );
+
+                };
+
+
+
+
+
+            });
+
+    </script>
+
+</head>
+
+
+<body ng-controller="controllerKuch" ng-init="fetchAppointments()">
+
+
+    <h1 class="page-title">
+        MY APPOINTMENTS
+    </h1>
+
+
+    <!--
+        IMPORTANT:
+
+        ng-repeat ek appointment ke liye
+        ek complete card banayega.
+
+        Agar database mein 2 appointments hain
+        to 2 cards banenge.
+
+        Agar 5 appointments hain
+        to 5 cards banenge.
+    -->
+
+
+    <div class="appointment-card"
+         ng-repeat="obj in jsonArrayAppointments">
+
+
+        <!-- Appointment ID -->
+
+        <div class="appointment-id">
+
+            Appointment ID:
+            {{obj.appointmentid}}
+
+        </div>
+
+
+        <!-- Hospital -->
+
+        <div class="hospital">
+
+            {{obj.hosname}}
+
+        </div>
+
+
+        <!-- Doctor -->
+
+        <div class="doctor">
+
+            Doctor:
+            {{obj.doctor}}
+
+        </div>
+
+
+        <!-- Treatment -->
+
+        <div class="treatment">
+
+            Treatment:
+            {{obj.treatment}}
+
+        </div>
+
+
+        <!-- Patient -->
+
+        <div class="appointment-info">
+
+            <b>Patient Name:</b>
+            {{obj.patientname}}
+
+        </div>
+
+
+        <!-- Phone -->
+
+        <div class="appointment-info">
+
+            <b>Phone:</b>
+            {{obj.phone}}
+
+        </div>
+
+
+        <!-- Reason -->
+
+        <div class="appointment-info">
+
+            <b>Reason:</b>
+            {{obj.reason}}
+
+        </div>
+
+
+        <!-- Date -->
+
+        <div class="appointment-info">
+
+            📅 <b>Date:</b>
+            {{obj.appointmentdate}}
+
+        </div>
+
+
+        <!-- Time -->
+
+        <div class="appointment-info">
+
+            ⏰ <b>Time:</b>
+            {{obj.appointmenttime}}
+
+        </div>
+
+
+        <!-- Status -->
+
+        <div class="status">
+
+            {{obj.status}}
+
+        </div>
+
+
+    </div>
+
+
+    <!-- No Appointment -->
+
+    <div class="no-data"
+         ng-if="jsonArrayAppointments.length === 0">
+
+        No appointments found.
+
+    </div>
+
+
+</body>
+
+</html>

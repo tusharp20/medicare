@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #eef5fb;
+        }
+
+        .appointment-box {
+            width: 750px;
+            max-width: 95%;
+            margin: 50px auto;
+            padding: 35px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .appointment-box h2 {
+            text-align: center;
+            color: #1976d2;
+            font-weight: 700;
+            font-size: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .appointment-box select,
+        .appointment-box input,
+        .appointment-box textarea {
+            width: 100%;
+            border: 1px solid #d5dce3;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        .appointment-box select:focus,
+        .appointment-box input:focus,
+        .appointment-box textarea:focus {
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+            outline: none;
+        }
+
+        .appointment-box label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        .appointment-box textarea {
+            height: 110px;
+            resize: none;
+        }
+
+        /* Hospital + Treatment */
+
+        .appointment-box>select {
+            width: 48%;
+            display: inline-block;
+            margin-right: 1%;
+        }
+
+        /* Doctor */
+
+        .appointment-box .col-12 {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        /* Date + Time */
+
+        .appointment-box .col-4 {
+            display: inline-block;
+            width: 48%;
+            margin-right: 1%;
+            vertical-align: top;
+        }
+
+        /* Patient, Phone, Reason */
+
+        .appointment-box .form-control {
+            background: #fff;
+        }
+
+        /* Send button */
+
+        .appointment-box .btn-success {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #1976d2;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .appointment-box .btn-success:hover {
+            background: #125ca5;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+
+            .appointment-box {
+                width: 95%;
+                padding: 25px 20px;
+                margin: 25px auto;
+            }
+
+            .appointment-box h2 {
+                font-size: 24px;
+            }
+
+            .appointment-box>select {
+                width: 100%;
+                margin-right: 0;
+            }
+
+            .appointment-box .col-4 {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+        
+        
+    </style>
+    
+</head>
+<script>
+    let myModule = angular.module("modulekuch", []);
+    let myController = myModule.controller("controllerkuch", function ($scope, $http) {
+        //-------hostipal fetch 
+        $scope.getHospital = function () {
+
+            let hosname = window.location.search.split("=")[1];
+
+            let url = "/fetch-hospital-details?hosname=" + hosname;
+
+            $http.get(url).then(function (resp) {
+
+                $scope.jsonarrayhospital = resp.data;
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+        //---treatment fetch
+        $scope.doShowTreatment = function () {
+
+            let hospital = $scope.selHospital;
+
+            let url = "/fetch-treatment-by-hospital?hosname=" + hospital;
+
+            $http.get(url).then(function (resp) {
+
+                $scope.jsonArrayTRT = resp.data;
+
+            }, function (err) {
+
+                alert(err);
+
+            });
+        };
+        //--- doctor fetch
+        $scope.doShowDoctor = function () {
+
+            let hospital = $scope.selHospital;
+            let treatment = $scope.selTreat;
+
+            let url = "/fetch-doctors-by-hospital-treatment?hosname=" + hospital
+                + "&treatment=" + treatment;
+
+            $http.get(url).then(function (resp) {
+
+                $scope.jsonArrayDoctors = resp.data;
+
+            }, function (err) {
+
+                alert(err);
+
+            });
+        };
+
+        //submit req
+        $scope.sendRequest = function () {
+
+            let hospital = $scope.selHospital;
+            let treatment = $scope.selTreat;
+            let doctor = $scope.appointment.doctor;
+            let date = $scope.date;
+            let time = $scope.appointment.time;
+            let patient = $scope.appointment.patientName;
+            let phone = $scope.appointment.phone;
+            let reason = $scope.appointment.reason;
+
+            let url = "/book-appointment?hosname=" + hospital
+                + "&treatment=" + treatment
+                + "&doctor=" + doctor
+                + "&date=" + date
+                + "&time=" + time
+                + "&patient=" + patient
+                + "&phone=" + phone
+                + "&reason=" + reason;
+
+            $http.get(url).then(function (resp) {
+
+                if (resp.data == "success") {
+                    location.href = "/response.html";
+                }
+
+            }, function (err) {
+
+                alert(err.data);
+
+            });
+        };
+    });
+</script>
+
+<body ng-app="modulekuch" ng-controller="controllerkuch" ng-init="getHospital()">
+
+    <div class="appointment-box">
+
+        <h2>BOOK APPOINTMENT</h2>
+        <select ng-model="selHospital" ng-change="doShowTreatment()">
+
+            <option value="">Select Hospital</option>
+
+            <option ng-repeat="obj in jsonarrayhospital" value="{{obj.hosname}}">
+                {{obj.hosname}}
+            </option>
+
+        </select>
+
+        <select ng-model="selTreat" ng-change="doShowDoctor()">
+
+            <option value="">Select Treatment</option>
+
+            <option ng-repeat="obj in jsonArrayTRT" value="{{obj.treatment}}">
+                {{obj.treatment}}
+            </option>
+
+        </select>
+
+        <div class="col-8 mb-3">
+            <select class="form-control" ng-model="appointment.doctor" required>
+
+                <option value="">Select Doctor</option>
+
+                <option ng-repeat="obj in jsonArrayDoctors" value="{{obj.drname1}}">
+                    {{obj.drname1}}
+                </option>
+
+                <option ng-repeat="obj in jsonArrayDoctors" value="{{obj.drname2}}">
+                    {{obj.drname2}}
+                </option>
+
+            </select>
+        </div>
+
+        <!-- Date -->
+        <div class="col-4 mb-3">
+            <label for="inputdate" class="form-label">Date</label>
+
+            <input type="date" class="form-control" name="inputDate" id="inputDate" ng-model="date">
+        </div>
+
+        <!-- Time -->
+        <div class="col-4 mb-3">
+            <label>Time</label>
+
+            <input type="time" name="txttime" id="txttime" class="form-control" ng-model="appointment.time" required>
+        </div>
+
+        <div class="col-12 mb-3">
+            <label>Patient Name</label>
+
+            <input type="text" name="txtpatient" class="form-control" ng-model="appointment.patientName"
+                placeholder="Enter Patient Name" required>
+        </div>
+
+        <div class="col-12 mb-3">
+            <label>Phone</label>
+
+            <input type="tel" name="txtphone" class="form-control" ng-model="appointment.phone"
+                placeholder="Enter Phone Number" required>
+        </div>
+
+        <div class="col-12 mb-3">
+            <label>Reason</label>
+
+            <textarea name="txtreason" class="form-control" ng-model="appointment.reason" placeholder="Enter Reason"
+                required></textarea>
+        </div>
+
+        <button class="btn btn-success" ng-click="sendRequest()">
+            Send Request
+        </button>
+
+    </div>
+</body>
+
+</html>

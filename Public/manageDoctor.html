@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Doctors</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+</head>
+
+
+<script>
+
+    let myModule = angular.module("moduleKuch", []);
+
+    let myController = myModule.controller("controllerKuch", function ($scope, $http) {
+
+
+        // =========================
+        // FETCH ALL DOCTORS
+        // =========================
+
+        $scope.getDoctors = function () {
+
+            let url = "/fetch-all-doctors";
+
+            $http.get(url).then(function (resp) {
+
+                $scope.jsonarraydoctor = resp.data;
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+
+
+        // =========================
+        // ADD DOCTOR
+        // =========================
+
+        $scope.addDoctor = function () {
+
+            let url = "/save-doctor";
+
+            $http.get(url, {
+
+                params: {
+
+                    drname: $scope.Adddrname,
+                    hosname: $scope.Addhosname,
+                    spl: $scope.Addspl,
+                    exp: $scope.Addexp
+
+                }
+
+            }).then(function (resp) {
+
+                alert(resp.data);
+
+                $scope.Adddrname = "";
+                $scope.Addhosname = "";
+                $scope.Addspl = "";
+                $scope.Addexp = "";
+
+                $scope.getDoctors();
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+
+        // =========================
+        // UPDATE DOCTOR
+        // =========================
+
+        $scope.updateDoctor = function () {
+
+            $http.get("/update-doctor", {
+
+                params: {
+
+                    oldDrname: $scope.oldDrname,
+                    drname: $scope.Updatedrname,
+                    hosname: $scope.Updatehosname,
+                    spl: $scope.Updatespl,
+                    exp: $scope.Updateexp
+
+                }
+
+            }).then(function (resp) {
+
+                alert(resp.data);
+
+                $scope.getDoctors();
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+        // delete doctor
+        $scope.deleteDoctor = function (drname) {
+
+            let url = "/delete-doctor?drname="
+                + encodeURIComponent(drname);
+
+            $http.get(url).then(function (resp) {
+
+                alert(resp.data);
+
+                $scope.getDoctors();
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+        // =========================
+        // EDIT DOCTOR
+        // =========================
+
+        $scope.editDoctor = function (obj) {
+
+            // Save old doctor name
+            $scope.oldDrname = obj.drname;
+
+            // Fill update modal
+            $scope.Updatedrname = obj.drname;
+            $scope.Updatehosname = obj.hosname;
+            $scope.Updatespl = obj.spl;
+            $scope.Updateexp = obj.exp;
+
+        };
+        // =========================
+        // UPDATE DOCTOR
+        // =========================
+
+        $scope.updateDoctor = function () {
+
+            $http.get("/update-doctor", {
+
+                params: {
+
+                    oldDrname: $scope.oldDrname,
+                    drname: $scope.Updatedrname,
+                    hosname: $scope.Updatehosname,
+                    spl: $scope.Updatespl,
+                    exp: $scope.Updateexp
+
+                }
+
+            }).then(function (resp) {
+
+                alert(resp.data);
+
+                $scope.getDoctors();
+
+            }, function (err) {
+
+                alert("Error: " + err);
+
+            });
+
+        };
+
+
+    });
+
+</script>
+
+
+<body ng-app="moduleKuch" ng-controller="controllerKuch" ng-init="getDoctors()">
+
+
+    <div class="container mt-5">
+
+
+        <h2 class="text-center mb-4">
+
+            MANAGE DOCTORS
+
+        </h2>
+
+
+        <!-- ADD DOCTOR BUTTON -->
+
+        <div class="mb-4">
+
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+
+                + Add New Doctor
+
+            </button>
+
+        </div>
+
+
+        <!-- DOCTOR TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Sr no.</th>
+                        <th>Doctor Name</th>
+                        <th>Hospital Name</th>
+                        <th>Specialization</th>
+                        <th>Experience</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr ng-repeat="obj in jsonarraydoctor">
+
+                        <td>
+                            {{$index+1}}
+                        </td>
+
+                        <td>
+                            {{obj.drname}}
+                        </td>
+
+                        <td>
+                            {{obj.hosname}}
+                        </td>
+
+                        <td>
+                            {{obj.spl}}
+                        </td>
+
+                        <td>
+                            {{obj.exp}}
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-warning btn-sm" ng-click="editDoctor(obj)" data-bs-toggle="modal"
+                                data-bs-target="#updateDoctorModal">
+
+                                Update
+
+                            </button>
+
+
+                            <button class="btn btn-danger btn-sm" ng-click="deleteDoctor(obj.drname)">
+
+                                Delete
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ==========================
+             ADD DOCTOR MODAL
+        =========================== -->
+
+        <div class="modal fade" id="addDoctorModal" tabindex="-1">
+
+            <div class="modal-dialog modal-lg">
+
+                <div class="modal-content">
+
+
+                    <div class="modal-header">
+
+                        <h4 class="modal-title">
+
+                            Add Doctor
+
+                        </h4>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="modal">
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div class="row">
+
+
+                            <!-- Doctor Name -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+
+                                    Doctor Name
+
+                                </label>
+
+                                <input type="text" class="form-control" ng-model="Adddrname"
+                                    placeholder="Enter Doctor Name">
+
+                            </div>
+
+
+                            <!-- Hospital Name -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+
+                                    Hospital Name
+
+                                </label>
+
+                                <input type="text" class="form-control" ng-model="Addhosname"
+                                    placeholder="Enter Hospital Name">
+
+                            </div>
+
+
+                            <!-- Specialization -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+
+                                    Specialization
+
+                                </label>
+
+                                <input type="text" class="form-control" ng-model="Addspl"
+                                    placeholder="Enter Specialization">
+
+                            </div>
+
+
+                            <!-- Experience -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+
+                                    Experience
+
+                                </label>
+
+                                <input type="text" class="form-control" ng-model="Addexp"
+                                    placeholder="Enter Experience">
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                            Close
+
+                        </button>
+
+
+                        <button type="button" class="btn btn-primary" ng-click="addDoctor()" data-bs-dismiss="modal">
+
+                            Save Doctor
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ==========================
+         UPDATE DOCTOR MODAL
+    =========================== -->
+
+    <div class="modal fade" id="updateDoctorModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+
+
+                <div class="modal-header">
+
+                    <h4 class="modal-title">
+
+                        Update Doctor
+
+                    </h4>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <div class="row">
+
+
+                        <!-- Doctor Name -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+
+                                Doctor Name
+
+                            </label>
+
+                            <input type="text" class="form-control" ng-model="Updatedrname"
+                                placeholder="Enter Doctor Name">
+
+                        </div>
+
+
+                        <!-- Hospital Name -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+
+                                Hospital Name
+
+                            </label>
+
+                            <input type="text" class="form-control" ng-model="Updatehosname"
+                                placeholder="Enter Hospital Name">
+
+                        </div>
+
+
+                        <!-- Specialization -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+
+                                Specialization
+
+                            </label>
+
+                            <input type="text" class="form-control" ng-model="Updatespl"
+                                placeholder="Enter Specialization">
+
+                        </div>
+
+
+                        <!-- Experience -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+
+                                Experience
+
+                            </label>
+
+                            <input type="text" class="form-control" ng-model="Updateexp" placeholder="Enter Experience">
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Close
+
+                    </button>
+
+
+                    <button type="button" class="btn btn-primary" ng-click="updateDoctor()" data-bs-dismiss="modal">
+
+                        Update Doctor
+
+                    </button>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

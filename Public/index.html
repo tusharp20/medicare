@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bootstrap demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script>
+            // AJAX Email Check
+        $(document).ready(function () {
+
+            $("#txtEmail").blur(function () {
+
+                let obj = {
+                    url: "/check-email",
+                    data: {
+                        emailKuch: $("#txtEmail").val()
+                    }
+                }
+                $.ajax(obj)
+                    .then(function (respStr) {
+                        $("#msgSpan").html(respStr);
+                    })
+                    .fail(function (err) {
+                        alert(err.responseText);
+                    })
+
+            })
+
+
+            // SINGUP AJAX
+
+            $("#btnSignUp").click(function () {
+                if ($("#errEmail").text() == "Valid" && $("#errPwd").text() == "Valid") {
+                    let obj = {
+                        url: "/signup-process",
+
+                        data: {
+                            emailKuch: $("#txtEmail").val(),
+                            pwdKuch: $("#txtPwd").val(),
+                            utypeKuch: $("#utype").val(),
+                        }
+                    }
+                    $.ajax(obj).then(function (resp) {
+                        alert(resp);
+                    }).fail(function (err) {
+                        alert(err);
+                    })
+                }
+                else {
+                    alert("Enter Valid Email and Password!!!!")
+                }
+            })
+            // LOGIN AJAX
+
+            $("#btnLogIn").click(function () {
+
+                if ($("#errEmail2").text() == "Valid" && $("#errPwd2").text() == "Valid") {
+                    let obj = {
+                        url: "/login-process",
+
+                        data: {
+                            emailKuchlogin: $("#txtEmail2").val(),
+                            pwdKuchlogin: $("#txtPwd2").val(),
+                        }
+                    }
+                    $.ajax(obj).then(function (resp) {
+                        alert(resp)
+                        if (resp == "patient") {
+                            location.href = "/provider.html"
+                            localStorage.setItem("activeuser", $("#txtEmail2").val());//global obj to access all tabs
+                        }
+                        
+                    }).fail(function (err) {
+                        alert(err);
+                    })
+                }
+                else {
+                    alert("Enter Valid Email and Password");
+                }
+            })
+
+            //=====REGEX validation======
+            $("#txtEmail").blur(function () {
+                let email = $(this).val();
+                let regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                let res = regex.test(email);
+
+                if (res == false) {
+                    $("#errEmail").html("Invalid").addClass("notok").removeClass("ok");//addclass instead of css(for large number of data)
+                }
+                else {
+                    $("#errEmail").html("Valid").addClass("ok").removeClass("notok");
+                }
+
+            })
+            $("#txtPwd").blur(function () {
+                let pwd = $(this).val();
+                let regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                let res = regex.test(pwd);
+                if (res == false) {
+                    $("#errPwd").html("Invalid").addClass("notok").removeClass("ok");
+                }
+                else {
+                    $("#errPwd").html("Valid").addClass("ok").removeClass("notok");
+                }
+
+            })
+
+            //REGEX LOGIN VALIDATION
+            $("#txtEmail2").blur(function () {
+                let email = $(this).val();
+                let regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                let res = regex.test(email);
+
+                if (res == false) {
+                    $("#errEmail2").html("Invalid").addClass("notok").removeClass("ok");//addclass instead of css(for large number of data)
+                }
+                else {
+                    $("#errEmail2").html("Valid").addClass("ok").removeClass("notok");
+                }
+
+            })
+            $("#txtPwd2").blur(function () {
+                let pwd = $(this).val();
+                let regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                let res = regex.test(pwd);
+                if (res == false) {
+                    $("#errPwd2").html("Invalid").addClass("notok").removeClass("ok");
+                }
+                else {
+                    $("#errPwd2").html("Valid").addClass("ok").removeClass("notok");
+                }
+
+            })
+
+
+        })
+        </script>
+<body>
+
+   <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Navbar</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            Dropdown
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Action</a></li>
+                            <li><a class="dropdown-item" href="#">Another action</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="#">Something else here</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled" aria-disabled="true">Disabled</a>
+                    </li>
+                </ul>
+                <form class="">
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal"
+                        data-bs-target="#SignModal">SignUp</button>
+                    <button class="btn btn-outline-success" type="button" data-bs-toggle="modal"
+                        data-bs-target="#LoginModal">LogIn</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Carousel -->
+    <div id="carouselExample" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active position-relative">
+                <img src="pics/hands.jpg" class="d-block w-100" style="height:400px; object-fit:cover;">
+                <!--black overlay-->
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(90deg,
+                         rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0.2) 60%, transparent 100%);">
+                </div>
+                <!--text-->
+                <div class="carousel-caption text-start mb-5">
+                    <h1 class="fw-bold display-4">Bridging Care,<br>Bridging Lives</h1>
+
+                    <p class="fs-5">
+                        A platform to connect donors, NGOs and people in need.
+                    </p>
+
+                    <a href="#" class="btn btn-success btn-lg">Select a Service ⭐</a>
+
+                </div>
+            </div>
+
+            <div class="carousel-item position-relative">
+                <img src="pics/don.jpg" class="d-block w-100" style="height:400px; object-fit:cover;">
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(90deg,
+                         rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0.2) 60%, transparent 100%);">
+                </div>
+                <div class="carousel-caption text-start mb-5">
+                    <h1 class="fw-bold display-4">
+                        Donate Medicines,<br>Save Lives
+                    </h1>
+
+                    <p class="fs-5">
+                        Connect with donors and help people in need.
+                    </p>
+
+                    <a href="#" class="btn btn-success btn-lg">
+                        Select a Service ⭐
+                    </a>
+                </div>
+            </div>
+            <div class="carousel-item position-relative">
+                <img src="pics/meddon.jpg" class="d-block w-100" style="height:400px; object-fit:cover;">
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(90deg,
+                         rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0.2) 60%, transparent 100%);">
+                </div>
+                <div class="carousel-caption text-start mb-5">
+                    <h1 class="fw-bold display-4">
+                        Together We<br>Make Difference
+                    </h1>
+
+                    <p class="fs-5">
+                        A bridge between donors and needy people.
+                    </p>
+
+                    <a href="#" class="btn btn-success btn-lg">
+                        Select a Service ⭐
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Our Services -->
+        <br>
+        <div class="service-title text-center">
+
+            <i class="fa-solid fa-heart-pulse text-success fs-2"></i>
+
+            <div class="d-flex justify-content-center align-items-center mt-2">
+                <div class="line"></div>
+
+                <h1 class="mx-3 fw-bold">
+                    <span class="text-success"> Our Services</span>
+                </h1>
+
+                <div class="line"></div>
+            </div>
+
+            <p class="text-secondary">
+                We are here to help and support you in every possible way.
+            </p>
+
+        </div>
+        <!---cards-->
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card shadow border-0 rounded-4 p-3 h-100">
+                        <div class="text-center">
+                            <br>
+                            <div class="rounded-circle bg-success-subtle d-flex justify-content-center align-items-center mx-auto mb-3"
+                                style="width:100px;height:100px;">
+                                <i class="fa-solid fa-stethoscope fa-3x"></i>
+
+                            </div>
+
+                            <h4 class="fw-bold text-success">🏥 Best Treatment</h4>
+
+                            <p class="text-muted">
+                                “Get quality treatment with modern healthcare facilities and personalized care for every
+                                patient.”
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="card shadow border-0 rounded-4 p-3 h-100">
+                        <div class="text-center">
+                            <br>
+                            <div class="rounded-circle bg-success-subtle d-flex justify-content-center align-items-center mx-auto mb-3"
+                                style="width:100px;height:100px; background-color:#decc81;">
+
+                                <i class="fa-solid fa-calendar-check fa-3x"></i></i>
+
+                            </div>
+
+                            <h4 class="fw-bold text-warning">📅 Book Online Appointment</h4>
+
+                            <p class="text-muted">
+                                “Book your hospital appointment online quickly and conveniently from anywhere in the
+                                world.”
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+                <div class="col-md-3">
+                    <div class="card shadow border-0 rounded-4 p-3 h-100">
+                        <div class="text-center">
+                            <br>
+                            <div class="rounded-circle bg-success-subtle d-flex justify-content-center align-items-center mx-auto mb-3"
+                                style="width:100px;height:100px;">
+                                <i class="fa-solid fa-clipboard-check fa-3x"></i></i>
+                            </div>
+
+                            <h4 class="fw-bold text-danger">🔍 Check Appointment Status</h4>
+
+                            <p class="text-muted">
+                                “Track your appointment status easily and stay updated about your upcoming medical
+                                visit."
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow border-0 rounded-4 p-3 h-100">
+                        <div class="text-center">
+                            <br>
+                            <div class="rounded-circle bg-success-subtle d-flex justify-content-center align-items-center mx-auto mb-3"
+                                style="width:100px;height:100px;">
+                                <i class="fa-solid fa-user-doctor fa-3x"></i>
+                            </div>
+
+                            <h4 class="fw-bold text-primary">👨‍⚕️ Expert Doctor</h4>
+
+                            <p class="text-muted">
+                                “Connect with experienced and qualified doctors dedicated to providing trusted medical
+                                care.”
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container py-5">
+        <div class="service-title text-center">
+            <div class="d-flex justify-content-center align-items-center mt-2">
+                <div class="line"></div>
+
+                <h1 class="mx-3 fw-bold">
+                    <span class="text-success">Know Us</span>
+                </h1>
+
+                <div class="line"></div>
+
+            </div>
+            <p class="text-secondary">
+                Know the people whose guidance, dedication, and hard work made Care Bridge possible.
+            </p>
+        </div>
+        <br>
+    <!------card end-->
+    <div class="container mt-5">
+        <div class="row g-4">
+
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="/pic/tushar.jpeg" class="rounded-circle mx-auto" width="200" height="150">
+                    <br>
+                    <h4>Tushar</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b> 9463894852</p>
+                    <p><b>Email:</b>tushar.tp.prashar@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="/pic/tannu.jpeg" class="rounded-circle mx-auto" width="200" height="150">
+                    <br>
+                    <h4>Tamanna</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b> 9876543211</p>
+                    <p><b>Email:</b>tannu54677379@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="/pic/pal.jpeg" class="rounded-circle mx-auto" width="200" height="150">
+                    <br>
+                    <h4>Palmadhu</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b> 6284407708</p>
+                    <p><b>Email:</b>palmadhu377@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="/pic/semon.jpeg" class="rounded-circle mx-auto" width="200" height="150">
+                    <br>
+                    <h4>Semon</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b>8360811171</p>
+                    <p><b>Email:</b>semonchoudhary5@gmail.com</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!--------2 card-->
+    <div class="container mt-5">
+        <div class="row g-4 justify-content-center" >
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="pic/vandana.jpeg" class="rounded-circle mx-auto" width="200" height="150">
+                    <br>
+                    <h4>Ravneet Singh</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b>8699975316 </p>
+                    <p><b>Email:</b>ravneet@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="col-3">
+                <div class="card shadow text-center p-3">
+                    <img src="pics/tamanna.jpeg" class="rounded-circle mx-auto" width="150" height="150">
+                    <br>
+                    <h4>Vandana</h4>
+                    B.Tech CSE Student
+                    <p><b>Contact:</b>9306517104</p>
+                    <p><b>Email:</b>vandana@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!------>
+
+
+    <!-- Reach us -->
+    <div class="service-title text-center">
+        <div class="d-flex justify-content-center align-items-center mt-2">
+            <div class="line"></div>
+
+            <h1 class="mx-3 fw-bold">
+                <span class="text-success">📍 Reach Us</span>
+            </h1>
+
+            <div class="line"></div>
+
+        </div>
+        <p class="text-secondary">
+            Feel free to contact us. We are always here to help and connect with you.
+        </p>
+    </div>
+    <div class="col-md-12 d-flex justify-content-center">
+        <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d19590.482098142213!2d74.92800545097977!3d30.188490932122118!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39172d0bd023ecd3%3A0x98b0adf19ab47296!2sMaharaja%20Ranjit%20Singh%20Punjab%20Technical%20University!5e0!3m2!1sen!2sin!4v1785041110074!5m2!1sen!2sin"
+            width="80%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+<br>
+<br>
+<br>
+  <!-- nav bar -->
+    <nav class="navbar navbar-expand-lg bg-success">
+        <div class="container-fluid justify-content-center">
+           
+   <a class="navbar-brand" href="#">"Feel free to contact us.we are always here to help and connect with you."</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+        </div>
+
+    </nav>
+
+
+    <!-- MODAL -->
+    <div class="modal fade" id="SignModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">SIGN UP HERE</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <center>
+                        <img src="/PICS/SIGNUP.png" style="height: 80px; width: 80px;" alt="">
+                    </center>
+
+
+                    <form>
+                        <div class="mb-3">
+                            <label for="exampleInputEmail1" class="form-label">Email address:</label>
+                            <span id="errEmail">**</span>
+                            <input type="email" class="form-control" id="txtEmail" name="txtEmail"
+                                aria-describedby="emailHelp">
+                            <span id="msgSpan">*</span>
+
+                            <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleInputPassword1" class="form-label">Password:</label>
+                            <span id="errPwd">**</span>
+                            <input type="password" class="form-control" id="txtPwd" name="txtPwd">
+                        </div>
+                        <div class="mb-3">
+                            User Type
+                            <select class="form-select" id="utype" name="utype" aria-label="Default select example">
+
+                                <option value="patient">patient</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" id="btnSignUp">Sign Up Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- LOGIN MODAL -->
+    <div class="modal fade" id="LoginModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">LOGIN HERE</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <center>
+                        <img src="/PICS/loginkey.png" style="height: 70px; width: 70px;" alt="">
+                    </center>
+                    <form>
+                        <div class="mb-3">
+                            <label for="exampleInputEmail1" class="form-label">Email address</label>
+                            <span id="errEmail2">**</span>
+                            <input type="email" class="form-control" id="txtEmail2" name="txtEmail2"
+                                aria-describedby="emailHelp">
+                            <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleInputPassword1" class="form-label">Password</label>
+                            <span id="errPwd2">**</span>
+                            <input type="password" class="form-control" id="txtPwd2" name="txtPwd2">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" id="btnLogIn">Log In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
