@@ -11,7 +11,7 @@ app.get("/", function (req, resp) {
     resp.sendFile(__dirname + "/public/index.html");
 });
 //provider
-app.get("/patientDash", function (req, resp) {
+app.get("/patientDash",   function (req, resp) {
     var path = __dirname + "/public/provider.html";
     resp.sendFile(path);
 })
